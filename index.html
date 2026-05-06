@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>番茄钟</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            user-select: none;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            width: 340px;
+        }
+
+        .title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: 2px;
+        }
+
+        .mode-label {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        .timer-display {
+            font-size: 72px;
+            font-weight: 200;
+            font-variant-numeric: tabular-nums;
+            margin-bottom: 10px;
+        }
+
+        .progress-ring {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 20px;
+        }
+
+        .progress-ring circle {
+            fill: none;
+            stroke-width: 6;
+        }
+
+        .progress-ring .bg {
+            stroke: rgba(255, 255, 255, 0.2);
+        }
+
+        .progress-ring .progress {
+            stroke: #fff;
+            stroke-linecap: round;
+            transform: rotate(-90deg);
+            transform-origin: center;
+            transition: stroke-dashoffset 0.5s ease;
+        }
+
+        .pomodoro-count {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-bottom: 30px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            border: none;
+            padding: 14px 24px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .btn-primary {
+            background: #fff;
+            color: #ff6b6b;
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.2);
+            color: #fff;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .settings {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .settings-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            font-size: 13px;
+        }
+
+        .settings-row input {
+            width: 60px;
+            padding: 6px 10px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            color: #fff;
+            text-align: center;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .settings-row input:focus {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .mode-indicator {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .mode-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .mode-dot.active {
+            background: #fff;
+            transform: scale(1.3);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            background: none;
+            border: none;
+            color: rgba(255,255,255,0.6);
+            font-size: 24px;
+            cursor: pointer;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            transition: all 0.2s;
+        }
+
+        .close-btn:hover {
+            background: rgba(255,255,255,0.2);
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+    <button class="close-btn" onclick="window.close()">&times;</button>
+
+    <div class="container">
+        <div class="title">番茄钟</div>
+        <div class="mode-label" id="modeLabel">专注时间</div>
+
+        <svg class="progress-ring" viewBox="0 0 200 200">
+            <circle class="bg" cx="100" cy="100" r="90"/>
+            <circle class="progress" id="progress" cx="100" cy="100" r="90"
+                    stroke-dasharray="565.48" stroke-dashoffset="0"/>
+        </svg>
+
+        <div class="timer-display" id="timerDisplay">25:00</div>
+
+        <div class="mode-indicator">
+            <div class="mode-dot active" id="dot1"></div>
+            <div class="mode-dot" id="dot2"></div>
+            <div class="mode-dot" id="dot3"></div>
+        </div>
+
+        <div class="pomodoro-count" id="pomodoroCount">已完成 0 个番茄</div>
+
+        <div class="controls">
+            <button class="btn btn-primary" id="startBtn" onclick="toggleTimer()">开始</button>
+            <button class="btn btn-secondary" onclick="resetTimer()">重置</button>
+            <button class="btn btn-secondary" onclick="skipSession()">跳过</button>
+        </div>
+
+        <div class="settings">
+            <div class="settings-row">
+                <span>专注时长</span>
+                <input type="number" id="workTime" value="25" min="1" max="60"> 分钟
+            </div>
+            <div class="settings-row">
+                <span>短休息</span>
+                <input type="number" id="shortBreak" value="5" min="1" max="30"> 分钟
+            </div>
+            <div class="settings-row">
+                <span>长休息</span>
+                <input type="number" id="longBreak" value="15" min="1" max="60"> 分钟
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const CIRCUMFERENCE = 2 * Math.PI * 90;
+
+        let workDuration = 25 * 60;
+        let shortBreakDuration = 5 * 60;
+        let longBreakDuration = 15 * 60;
+        let pomodorosBeforeLongBreak = 4;
+
+        let totalSeconds = workDuration;
+        let remainingSeconds = totalSeconds;
+        let isRunning = false;
+        let currentMode = 'work';
+        let completedPomodoros = 0;
+        let timerInterval = null;
+
+        const timerDisplay = document.getElementById('timerDisplay');
+        const progress = document.getElementById('progress');
+        const modeLabel = document.getElementById('modeLabel');
+        const pomodoroCount = document.getElementById('pomodoroCount');
+        const startBtn = document.getElementById('startBtn');
+        const dots = [document.getElementById('dot1'), document.getElementById('dot2'), document.getElementById('dot3')];
+
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function updateDisplay() {
+            timerDisplay.textContent = formatTime(remainingSeconds);
+
+            const progressOffset = CIRCUMFERENCE * (1 - remainingSeconds / totalSeconds);
+            progress.style.strokeDashoffset = progressOffset;
+
+            modeLabel.textContent = currentMode === 'work' ? '专注时间' :
+                                    currentMode === 'shortBreak' ? '短休息' : '长休息';
+
+            pomodoroCount.textContent = `已完成 ${completedPomodoros} 个番茄`;
+
+            dots[0].classList.toggle('active', currentMode === 'work');
+            dots[1].classList.toggle('active', currentMode === 'shortBreak');
+            dots[2].classList.toggle('active', currentMode === 'longBreak');
+        }
+
+        function playSound() {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = ctx.createOscillator();
+            const gainNode = ctx.createGain();
+
+            oscillator.connect(gainNode);
+            gainNode.connect(ctx.destination);
+
+            oscillator.frequency.value = 800;
+            oscillator.type = 'sine';
+
+            gainNode.gain.setValueAtTime(0.3, ctx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.5);
+
+            oscillator.start(ctx.currentTime);
+            oscillator.stop(ctx.currentTime + 0.5);
+        }
+
+        function showNotification(title, body) {
+            if (Notification.permission === 'granted') {
+                new Notification(title, { body });
+            } else if (Notification.permission !== 'denied') {
+                Notification.requestPermission().then(permission => {
+                    if (permission === 'granted') {
+                        new Notification(title, { body });
+                    }
+                });
+            }
+        }
+
+        function tick() {
+            if (remainingSeconds > 0) {
+                remainingSeconds--;
+                updateDisplay();
+            } else {
+                completeSession();
+            }
+        }
+
+        function toggleTimer() {
+            if (isRunning) {
+                clearInterval(timerInterval);
+                isRunning = false;
+                startBtn.textContent = '继续';
+            } else {
+                isRunning = true;
+                startBtn.textContent = '暂停';
+                timerInterval = setInterval(tick, 1000);
+            }
+            updateDisplay();
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            isRunning = false;
+            startBtn.textContent = '开始';
+            currentMode = 'work';
+            totalSeconds = workDuration;
+            remainingSeconds = workDuration;
+            updateDisplay();
+        }
+
+        function completeSession() {
+            clearInterval(timerInterval);
+            isRunning = false;
+            startBtn.textContent = '开始';
+            playSound();
+
+            if (currentMode === 'work') {
+                completedPomodoros++;
+                if (completedPomodoros % pomodorosBeforeLongBreak === 0) {
+                    currentMode = 'longBreak';
+                    totalSeconds = longBreakDuration;
+                } else {
+                    currentMode = 'shortBreak';
+                    totalSeconds = shortBreakDuration;
+                }
+                showNotification('🍅 番茄完成！', '休息一下吧');
+            } else {
+                currentMode = 'work';
+                totalSeconds = workDuration;
+                showNotification('☕ 休息结束', '开始新的专注吧');
+            }
+
+            remainingSeconds = totalSeconds;
+            updateDisplay();
+        }
+
+        function skipSession() {
+            completeSession();
+        }
+
+        document.getElementById('workTime').addEventListener('change', (e) => {
+            workDuration = parseInt(e.target.value) * 60 || 25 * 60;
+            if (!isRunning && currentMode === 'work') {
+                totalSeconds = workDuration;
+                remainingSeconds = totalSeconds;
+                updateDisplay();
+            }
+        });
+
+        document.getElementById('shortBreak').addEventListener('change', (e) => {
+            shortBreakDuration = parseInt(e.target.value) * 60 || 5 * 60;
+        });
+
+        document.getElementById('longBreak').addEventListener('change', (e) => {
+            longBreakDuration = parseInt(e.target.value) * 60 || 15 * 60;
+        });
+
+        progress.style.strokeDasharray = CIRCUMFERENCE;
+        updateDisplay();
+    </script>
+</body>
+</html>
